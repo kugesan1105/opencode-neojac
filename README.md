@@ -23,7 +23,7 @@ The plugin writes nothing into your project. Skills are installed once per neoja
 
 ## Install
 
-Requires OpenCode 2.5 or later and [neojac](https://neojac.dev) on your `PATH`.
+Requires OpenCode 2.5 or later.
 
 ```sh
 opencode plugin add github:kugesan1105/opencode-neojac
@@ -34,6 +34,12 @@ Or add it to `opencode.json`, in a project or in `~/.config/opencode/`:
 ```json
 { "plugins": ["github:kugesan1105/opencode-neojac"] }
 ```
+
+Without [neojac](https://neojac.dev), the Architecture and App tabs offer to install it: one click downloads the
+latest release from GitHub, checks it against its checksum and puts it at `~/.local/bin/neojac`, as neojac's own
+installer does. The agent gets neojac's tools as soon as it is in place. This works on Linux, macOS and WSL; on
+Windows the tabs link to neojac's setup program. In the terminal, the agent knows neojac is missing and can run the
+installer for you.
 
 The panels are drawn by the desktop app, so the app's own server must load the plugin: put it in the global config
 on the machine the app runs on. When the app connects to another server (WSL, SSH or a remote one), that server

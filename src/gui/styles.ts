@@ -34,4 +34,10 @@ export const STYLES = `
 .nj-result { margin-top: 8px; border-radius: 8px; background: var(--v2-background-bg-layer-02); }
 .nj-link { color: var(--v2-text-text-accent); text-decoration: none; cursor: pointer; }
 .nj-link:hover { text-decoration: underline; }
+.nj-install { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 420px; margin: 32px auto; padding: 16px; border-radius: 10px; border: 1px solid var(--v2-border-border-base); background: var(--v2-background-bg-layer-01); }
+.nj-install p { margin: 0; }
+.nj-small { font-size: 12px; }
+.nj-error { color: var(--v2-state-fg-danger); }
+.nj-bar { width: 100%; height: 6px; border-radius: 3px; background: var(--v2-background-bg-layer-02); overflow: hidden; }
+.nj-bar-fill { height: 100%; background: var(--v2-text-text-accent); transition: width .3s; }
 `;

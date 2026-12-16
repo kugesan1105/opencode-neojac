@@ -1,7 +1,8 @@
-import { usePlugin, type MountedSession, type PanelProps } from "@opencode/plugin/gui";
+import { usePlugin, type PanelProps } from "@opencode/plugin/gui";
 import { createMemo, createResource, createSignal, For, Match, Show, Switch } from "solid-js";
 
-import { Neojac } from "../rpc.js";
+import { at, neojacClient, unreachable } from "./client";
+import { InstallNeojac } from "./Install";
 import {
   DOC_LINE_HEIGHT,
   FILE_ROW_HEIGHT,
@@ -25,18 +26,6 @@ const fit = (text: string, width: number) => {
 };
 const labelOf = (part: Part) => (part.file === "" ? part.name : part.file);
 const FILE_GLYPH = "M2.5 1h4L9.5 4v7h-7z M6.5 1v3h3";
-
-export const neojacClient = (session: MountedSession) => session.server.client.rpc(Neojac);
-export const at = (session: MountedSession) => ({ location: { directory: session.directory } });
-
-/** Why a panel cannot ask the session's server, in words the user can act on. */
-export function unreachable(error: unknown): string {
-  const type = (error as { type?: string } | undefined)?.type;
-  if (type === "rpc.method_not_found" || type === "rpc.unavailable") {
-    return "This server does not run the opencode-neojac plugin. Add it to the project's opencode.json.";
-  }
-  return error instanceof Error ? error.message : String(error);
-}
 
 export function ArchitecturePanel(props: PanelProps) {
   const ctx = usePlugin();
@@ -67,7 +56,7 @@ export function ArchitecturePanel(props: PanelProps) {
                 </p>
               </Match>
               <Match when={current().state === "neojac_not_found"}>
-                <p class="nj-empty">neojac is not installed on the machine that runs this session.</p>
+                <InstallNeojac session={props.session} onInstalled={() => void refetch()} />
               </Match>
               <Match when={current().state === "wiring_errors" && current()}>
                 {(broken) => (

@@ -20,6 +20,8 @@ const object = (properties, required) => ({ type: "object", properties, required
 export const Neojac = Rpc.define({
   id: "neojac",
   methods: {
+    neojac: { input: none, output: anything },
+    install: { input: none, output: anything },
     architecture: { input: none, output: anything },
     apps: { input: none, output: anything },
     runs: { input: none, output: anything },
@@ -34,6 +36,7 @@ export const Neojac = Rpc.define({
     },
   },
   events: {
+    install: { schema: /** @type {JsonSchema & { type: "object" }} */ ({ type: "object" }) },
     runs: { schema: /** @type {JsonSchema & { type: "object" }} */ ({ type: "object" }) },
   },
 });

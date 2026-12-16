@@ -1,7 +1,8 @@
 import { usePlugin, type PanelProps } from "@opencode/plugin/gui";
 import { createEffect, createResource, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
 
-import { at, neojacClient, unreachable } from "./ArchitecturePanel";
+import { at, neojacClient, unreachable } from "./client";
+import { InstallNeojac } from "./Install";
 import {
   appCallBody,
   formatAppResponse,
@@ -80,7 +81,7 @@ export function AppPanel(props: PanelProps) {
                 </p>
               </Match>
               <Match when={current().state === "neojac_not_found"}>
-                <p class="nj-empty">neojac is not installed on the machine that runs this session.</p>
+                <InstallNeojac session={props.session} onInstalled={() => void refetch()} />
               </Match>
               <Match when={current().state === "wiring_errors" && current()}>
                 {(broken) => (

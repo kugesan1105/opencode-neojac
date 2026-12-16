@@ -178,8 +178,8 @@ export function toArchitecture(overview, groupPictures) {
  * @param {string} directory
  */
 export async function readArchitecture(neojac, directory) {
-  if (!(await exists(join(directory, ARCHWIRE)))) return { state: "no_archwire" };
   if (neojac === undefined) return { state: "neojac_not_found" };
+  if (!(await exists(join(directory, ARCHWIRE)))) return { state: "no_archwire" };
   /** @param {readonly string[]} args */
   const draw = async (args) => {
     const output = await run(neojac, ["arch", ...args, "--json"], directory);
@@ -227,8 +227,8 @@ const readBuildFile = async (path) => {
  * @param {string} directory
  */
 export async function readApps(neojac, directory) {
-  if (!(await exists(join(directory, ARCHWIRE)))) return { state: "no_archwire" };
   if (neojac === undefined) return { state: "neojac_not_found" };
+  if (!(await exists(join(directory, ARCHWIRE)))) return { state: "no_archwire" };
   const output = await run(neojac, ["arch", "--view", "spaces", "--json"], directory);
   if (output.code !== 0) {
     return {
