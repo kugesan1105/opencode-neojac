@@ -46,10 +46,12 @@ Turn it off in Settings → Extensions → Plugins, or remove it with `opencode 
 ```sh
 npm install
 npm run check   # type-check against @opencode/plugin
-npm run build   # build the panels into dist/gui-experimental.cjs (npm run dev rebuilds on save)
+npm run bundle  # build the panels into dist/gui-experimental.cjs (npm run bundle:watch rebuilds on save)
 ```
 
-`dist/` is committed: OpenCode installs the plugin from git without building it. The server half is
+`dist/` is committed: OpenCode installs the plugin from git without building it. The script is `bundle`, not
+`build`, on purpose: a `build` script makes npm rebuild the package on a git install, which fails inside
+OpenCode. The server half is
 `src/index.js` with `src/neojac.js`; the panels are `src/gui.tsx` and `src/gui/`, and they reach the server
 through the RPC contract in `src/rpc.js`. After a rebuild, restart the app's servers and reload the window
 (Ctrl+R) to see the change.

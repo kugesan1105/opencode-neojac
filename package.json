@@ -24,8 +24,8 @@
   "license": "MIT",
   "scripts": {
     "check": "tsc -p .",
-    "build": "vite build",
-    "dev": "vite build --watch"
+    "bundle": "vite build",
+    "bundle:watch": "vite build --watch"
   },
   "peerDependencies": {
     "@opencode/plugin": ">=2.5.0",
