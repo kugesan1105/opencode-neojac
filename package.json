@@ -1,0 +1,39 @@
+{
+  "name": "opencode-neojac",
+  "version": "0.1.0",
+  "description": "neojac for OpenCode: agents get neojac's MCP tools, its skills and guidance for neojac projects.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./server": "./src/index.js"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "neojac",
+    "jac"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "check": "tsc -p ."
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.5.0",
+    "effect": "^4.0.0"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.5.1",
+    "@types/node": "^26.6.12",
+    "effect": "^4.1.0",
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kugesan1105/opencode-neojac.git"
+  }
+}
