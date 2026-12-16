@@ -1,16 +1,12 @@
 // @ts-check
 import { Plugin } from "@opencode/plugin";
-import { execFile } from "node:child_process";
-import { constants } from "node:fs";
-import { access, readFile, readdir, rename, rm } from "node:fs/promises";
+import { readFile, readdir, rename, rm } from "node:fs/promises";
 import { homedir } from "node:os";
-import { delimiter, join } from "node:path";
-import { promisify } from "node:util";
-
-const run = promisify(execFile);
+import { join } from "node:path";
+import { ARCHWIRE, AppRunner, exists, findNeojac, readApps, readArchitecture, run } from "./neojac.js";
+import { Neojac } from "./rpc.js";
 
 const SERVER = "neojac";
-const ARCHWIRE = "archwire.jac";
 
 const PROJECT_GUIDANCE = `## neojac project
 
@@ -22,25 +18,6 @@ This folder is a neojac project: Jac code laid out in layers that \`archwire.jac
 const INSTALLED_GUIDANCE = `## neojac
 
 neojac, the toolchain for the Jac programming language, is installed on this machine. Jac and neojac are newer than your training, so when the user asks about either or wants something built with them, look it up with the \`neojac\` MCP tool \`docs\` instead of memory or the web. A new Jac project starts with \`neojac create\`; the \`starting-a-project\` skill gives the steps.`;
-
-/** @param {string} path */
-const exists = (path, mode = constants.F_OK) =>
-  access(path, mode).then(
-    () => true,
-    () => false,
-  );
-
-/** The `neojac` executable on PATH, or undefined when neojac is not installed. */
-async function findNeojac() {
-  const names = process.platform === "win32" ? ["neojac.exe", "neojac.cmd"] : ["neojac"];
-  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
-    for (const name of names) {
-      const path = join(dir, name);
-      if (dir && (await exists(path, constants.X_OK))) return path;
-    }
-  }
-  return undefined;
-}
 
 /** @param {string} neojac */
 async function neojacVersion(neojac) {
@@ -59,7 +36,8 @@ async function installedSkills(neojac) {
   if (!(await exists(dir))) {
     const staging = `${dir}.${process.pid}`;
     await rm(staging, { recursive: true, force: true });
-    await run(neojac, ["skills", "install", "--to", staging]);
+    const installed = await run(neojac, ["skills", "install", "--to", staging]);
+    if (installed.code !== 0) throw new Error(installed.stderr);
     await rename(staging, dir).catch(() => rm(staging, { recursive: true, force: true }));
   }
   const skills = [];
@@ -81,8 +59,25 @@ export default Plugin.define({
   id: "neojac",
   async setup(ctx) {
     const neojac = await findNeojac();
-    if (neojac === undefined) return;
     const directory = ctx.location.directory;
+
+    // The panels ask through here even where neojac is missing, so they can say so.
+    /** @type {{ events: { emit: (...args: any[]) => Promise<void> } } | undefined} */
+    let rpc;
+    const runner = new AppRunner(neojac, directory, (runs) => {
+      void rpc?.events.emit("runs", { directory, runs }).catch(() => {});
+    });
+    rpc = await ctx.rpc.register(Neojac, /** @type {any} */ ({
+      architecture: () => readArchitecture(neojac, directory),
+      apps: () => readApps(neojac, directory),
+      runs: async () => ({ runs: runner.list() }),
+      start: async (/** @type {{ app: string }} */ input) => runner.start(input.app),
+      stop: async (/** @type {{ app: string }} */ input) => (runner.stop(input.app), {}),
+      call: (/** @type {{ app: string, path: string, body: string, token?: string }} */ input) =>
+        runner.call(input.app, input.path, input.body, input.token),
+    }));
+    const cleanup = () => runner.dispose();
+    if (neojac === undefined) return cleanup;
 
     // A server the user configured under the same name wins.
     await ctx.mcp.transform((mcp) => {
@@ -105,5 +100,6 @@ export default Plugin.define({
       const isProject = await exists(join(directory, ARCHWIRE));
       input.system.push({ type: "text", text: isProject ? PROJECT_GUIDANCE : INSTALLED_GUIDANCE });
     });
+    return cleanup;
   },
 });

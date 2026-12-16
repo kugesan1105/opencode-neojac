@@ -11,6 +11,13 @@ agent guesses at them. With this plugin, wherever `neojac` is installed, OpenCod
   up, respect the architecture, and run `check` before it finishes. Elsewhere it is told neojac is installed and
   how to start a project.
 
+In the OpenCode desktop app the plugin also adds two side panel tabs:
+
+- **Architecture**: the project's layers as a diagram, with the files in each and what each layer uses. Files
+  changed since the main branch are marked with their line counts; click a file to open it.
+- **App**: the apps `archwire.jac` declares. Run one (`neojac run` on a free port), read its log, and call its
+  endpoints with a form per call. Calls only go to the app's own address. Add a session token for signed-in calls.
+
 The plugin writes nothing into your project. Skills are installed once per neojac version under
 `~/.cache/opencode-neojac`. An MCP server you named `neojac` yourself is left as it is.
 
@@ -28,14 +35,24 @@ Or add it to `opencode.json`, in a project or in `~/.config/opencode/`:
 { "plugins": ["github:kugesan1105/opencode-neojac"] }
 ```
 
+The panels are drawn by the desktop app, so the app's own server must load the plugin: put it in the global config
+on the machine the app runs on. When the app connects to another server (WSL, SSH or a remote one), that server
+needs the plugin too, in its project or global config; the panels ask it for the project's data.
+
 Turn it off in Settings → Extensions → Plugins, or remove it with `opencode plugin remove opencode-neojac`.
 
 ## Developing
 
 ```sh
 npm install
-npm run check   # type-check src/index.js against @opencode/plugin
+npm run check   # type-check against @opencode/plugin
+npm run build   # build the panels into dist/gui-experimental.cjs (npm run dev rebuilds on save)
 ```
+
+`dist/` is committed: OpenCode installs the plugin from git without building it. The server half is
+`src/index.js` with `src/neojac.js`; the panels are `src/gui.tsx` and `src/gui/`, and they reach the server
+through the RPC contract in `src/rpc.js`. After a rebuild, restart the app's servers and reload the window
+(Ctrl+R) to see the change.
 
 To try a local checkout, list its folder in a project's `opencode.json`:
 `{ "plugins": ["/path/to/opencode-neojac"] }`.

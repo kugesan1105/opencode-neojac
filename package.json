@@ -5,12 +5,15 @@
   "type": "module",
   "exports": {
     ".": "./src/index.js",
-    "./server": "./src/index.js"
+    "./server": "./src/index.js",
+    "./rpc": "./src/rpc.js",
+    "./gui-experimental": "./dist/gui-experimental.cjs"
   },
   "files": [
     "src",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "dist"
   ],
   "keywords": [
     "opencode",
@@ -20,7 +23,9 @@
   ],
   "license": "MIT",
   "scripts": {
-    "check": "tsc -p ."
+    "check": "tsc -p .",
+    "build": "vite build",
+    "dev": "vite build --watch"
   },
   "peerDependencies": {
     "@opencode/plugin": ">=2.5.0",
@@ -30,7 +35,10 @@
     "@opencode/plugin": "2.5.1",
     "@types/node": "^26.6.12",
     "effect": "^4.1.0",
-    "typescript": "^5.9.3"
+    "solid-js": "^1.9.21",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vite-plugin-solid": "^2.11.17"
   },
   "repository": {
     "type": "git",
